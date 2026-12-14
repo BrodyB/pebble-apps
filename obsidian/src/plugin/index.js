@@ -618,7 +618,7 @@ function noteBlock(text, args, current, now, hasToday) {
   if (!hasToday) block = '## ' + displayDate(now) + '\n';
 
   // Then add the content as a timestamped list item (i.e. '- (12:35) saw a bird')
-  block += block.concat('- (' + displayTime(now) + ') ' + text + tag);
+  block = block.concat('- (' + displayTime(now) + ') ' + text + tag);
   if (metadata.length) block += '\n' + metadata.join('\n') + '\n';
 
   return block;
@@ -658,11 +658,9 @@ async function createNote(args, respond) {
   if (current.noteMode === 'append') {
     try {
       var existing = await readExisting(root.handle, path);
-      console.log("Loaded File!");
-      var header = '## ' + displayDate(now);
-      hasToday = existing.indexOf(header) != -1;
+      hasToday = existing.indexOf('## ' + displayDate(now) + '\n') != -1;
     } catch (e) {
-      console.log("Did not load file :(");
+      failWrite(respond, path, e); return;
     }
   }
 
